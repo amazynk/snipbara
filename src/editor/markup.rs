@@ -627,10 +627,12 @@ impl Editor {
         self.selected.filter(|_| hit)
     }
 
-    /// Three seconds from the playhead on a recording.
-    fn fresh_span(&self) -> Option<Range<u64>> {
+    /// Three seconds from the playhead on a recording. What hides something
+    /// stays until told otherwise. A blur once ended after three seconds, and
+    /// whoever had not watched the rest shared what was under it.
+    fn fresh_span(&self, kind: Kind) -> Option<Range<u64>> {
         let second = u64::from(self.fps);
-        (second > 0).then(|| {
+        (second > 0 && !kind.hides()).then(|| {
             let until = self.edit.until;
             let from = self
                 .frame
@@ -647,7 +649,7 @@ impl Editor {
         let before = self.edit.clone();
         let mut marks = before.marks().to_vec();
         let mut mark = Markup::inset(picture, before.crop, self.unit());
-        mark.set_span(self.fresh_span());
+        mark.set_span(self.fresh_span(mark.kind()));
         mark.set_tie(Some(tie::number(&marks)));
         marks.push(mark);
         self.selected = Some(marks.len() - 1);
@@ -663,10 +665,7 @@ impl Editor {
         self.selected = None;
         self.part = None;
         let mut mark = Markup::new(kind, at, self.color(), self.size(kind));
-        // Something private has to stay covered until told otherwise.
-        if kind != Kind::Redact {
-            mark.set_span(self.fresh_span());
-        }
+        mark.set_span(self.fresh_span(kind));
         if kind.fillable() {
             mark.set_filled(self.filled());
         }
@@ -1066,6 +1065,31 @@ impl Editor {
 mod tests {
     use super::*;
     use snipbara_engine::{AudioSources, capture::Area};
+
+    /// Someone blurred a part of a video, and after three seconds everybody
+    /// could read it.
+    #[test]
+    fn whatever_hides_something_stays_for_the_whole_recording() {
+        let size = (1000., 700.);
+        let source = Edit::new(Area::full(1600, 900), 900);
+        let mut ed = Editor::new(source, 30, AudioSources::default());
+        ed.frame = 300;
+        for tool in FAMILIES.iter().copied().flatten() {
+            if matches!(tool, Kind::Picture | Kind::Text) {
+                continue;
+            }
+            ed.choose(*tool);
+            ed.begin((300., 200.), ed.layout(size), false);
+            ed.update((500., 400.), ed.layout(size), false, false);
+            ed.end(false);
+            let mark = ed.edit.marks().last().unwrap();
+            assert_eq!(mark.kind(), *tool);
+            let always = [0, 300, 899].iter().all(|&tick| mark.active(tick));
+            assert_eq!(always, tool.hides(), "{tool:?}");
+            assert!(mark.active(300), "{tool:?}");
+            ed.clear_tools();
+        }
+    }
 
     /// Covering a list, the second line pulled at the box over the first one.
     #[test]

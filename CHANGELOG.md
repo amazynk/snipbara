@@ -2,6 +2,14 @@
 
 All notable changes to Snipbara are recorded here.
 
+## Unreleased
+
+- **A blur stays for the whole recording.** Blur and pixelate ended after three seconds, and the
+  rest of the video showed what was under them. If you blurred something in a recording with
+  0.1.0, look at the whole video again before you share it. Black Out was never affected.
+- A blur that follows something to the edge of the picture waits there, like a black box, until
+  the last of it is gone.
+
 ## [0.1.0]
 
 First public release of Snipbara, a screen recorder and screenshot tool for macOS, Windows and

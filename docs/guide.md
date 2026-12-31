@@ -252,7 +252,7 @@ To trim a long clip precisely, use the slider at the right, pinch over the timel
 
 - **Zoom In** (**Z**) shows a part of a recording larger for a while, from the playhead. On a Mac and on Wayland it follows the pointer. The picture stands still while the pointer stays around one place and moves along with it otherwise. Drag the frame to keep it in one place instead, or its corners to change how much people see. Its row under the timeline sets when it shows, and **Delete** removes it. If a Mac recording has clicks, **Zoom In on Clicks** adds a zoom for each place.
 - **Look** in the panel changes the pointer after recording, on a Mac and on Wayland. Hide it, make it larger or even out its movement. A Mac recording can also show where the mouse was clicked. Wayland doesn't tell that to any program. Until you change something, the pointer stays as it was recorded.
-- A new mark shows for three seconds from the playhead. It has a row of its own under the timeline. Drag the ends of the row to change that, or the middle to move it.
+- A new mark shows for three seconds from the playhead. Blur, pixelate and Black Out cover the whole recording, so nothing shows up again later. Each mark has a row of its own under the timeline. Drag the ends of the row to change when it shows, or the middle to move it.
 - **Follow Page** keeps the selected mark on what it covers while that scrolls or moves. Snipbara tells you when it loses the content and shows that moment.
 
 ### Captions and shortcuts
@@ -296,7 +296,7 @@ On a Mac, QR codes and barcodes are read too.
 
 **Check the result before sharing.** The scanner can miss details. For video it checks one paused frame. Each box you confirm covers the same spot for the whole clip, even if the subject moves.
 
-To cover something by hand, use **Black Out**, the third choice next to blur. Blurred or pixelated text can sometimes be reconstructed, so only black hides it for good. A black box covers the whole recording. If the private text moves, let the box follow it with **Follow Page** and play the clip before you share it. The shared file has the boxes burned in. The private original and the crash recovery files keep the original pixels until the take is released.
+To cover something by hand, use **Black Out**, the third choice next to blur. Blurred or pixelated text can sometimes be reconstructed, so only black hides it for good. All three cover the whole recording. If the private text moves, let the box follow it with **Follow Page** and play the clip before you share it. The shared file has the boxes burned in. The private original and the crash recovery files keep the original pixels until the take is released.
 
 Recognition runs on your computer, when you ask for it. Only the switch for private details reads every new picture. Screen searches respect crops and covers. Both searches in recordings skip cuts and trims, and the one for speech also skips parts that play too fast to be heard. Speech uses audible tracks only and removes temporary pieces of audio as it goes, of about half a minute or, with Whisper, two. **Esc** closes the tool and drops its search results.
 

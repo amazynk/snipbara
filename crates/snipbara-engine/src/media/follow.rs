@@ -6,7 +6,7 @@ use super::Clip;
 use crate::{
     frame::{Area, Frame},
     jobs::Work,
-    markup::{Kind, Markup, Step},
+    markup::{Markup, Step},
 };
 use anyhow::{Result, ensure};
 use std::ops::Range;
@@ -436,10 +436,10 @@ impl Clip {
                         doubt(span);
                     }
                 }
-                // An arrow leaves with its target. A redaction waits at the
-                // edge in case something is still visible there.
+                // An arrow leaves with its target. What hides something waits
+                // at the edge in case it is still visible there.
                 None if let Some(place) = tracker.outside(last) => {
-                    if mark.kind() != Kind::Redact {
+                    if !mark.kind().hides() {
                         go(span.start, place);
                     }
                 }
@@ -448,4 +448,52 @@ impl Clip {
         }
         Ok(Followed { path, unsure })
     }
+}
+
+/// A blur left the picture before the last of what it hid.
+#[test]
+fn whatever_hides_something_waits_at_the_edge() {
+    use crate::markup::Kind;
+    let (w, h) = (640_u32, 360_u32);
+    // A block of its own pattern that goes to the right and out.
+    let picture = |left: u32| {
+        let pixels = (0..w * h).flat_map(|i| {
+            let (x, y) = (i % w, i / w);
+            let inside = (left..left + 120).contains(&x) && (120..220).contains(&y);
+            let (u, v) = (x.wrapping_sub(left) / 10, y / 10);
+            let dark = (u.wrapping_mul(0x9E37_79B1) ^ v.wrapping_mul(0x85EB_CA77)) >> 13 & 1 == 0;
+            let gray = match (inside, dark) {
+                (false, _) => 128,
+                (true, false) => 235,
+                (true, true) => 20,
+            };
+            [gray, gray, gray, 255]
+        });
+        Frame::from_bgra(w, h, pixels.collect()).unwrap()
+    };
+    let steps: Vec<_> = (0..20_u32)
+        .map(|n| {
+            let from = u64::from(n) * 2;
+            (picture(300 + n * 18), from..from + 2)
+        })
+        .collect();
+    let root = tempfile::tempdir().unwrap();
+    let work = Work::headless();
+    let take = super::Recovery::sample(root.path(), &steps);
+    let clip = take.restore(&root.path().join("open.mp4"), &work).unwrap();
+    let end = |kind| {
+        let area = Area {
+            x: 295,
+            y: 115,
+            w: 130,
+            h: 110,
+        };
+        let mark = Markup::covering(kind, area, 6.);
+        let found = clip.follow(&mark, 0, 0..40, &work).unwrap();
+        found.path.last().map_or(0, |step| step.dx)
+    };
+    let waits = end(Kind::Redact);
+    assert!((100..345).contains(&waits), "{waits}");
+    assert_eq!((end(Kind::Blur), end(Kind::Pixelate)), (waits, waits));
+    assert!(end(Kind::Rectangle) > waits);
 }
