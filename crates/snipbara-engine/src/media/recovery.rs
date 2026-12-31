@@ -391,6 +391,28 @@ impl Drop for Lease {
 mod tests {
     use super::*;
 
+    /// Codecs work in blocks of 16. On Windows nothing could be read back whose
+    /// height was no multiple of that, not even a screen with 1080 rows.
+    #[test]
+    fn a_picture_of_any_size_comes_back_in_its_colors() {
+        let (w, h) = (330, 182);
+        let (red, blue) = ([0, 0, 255, 255], [255, 0, 0, 255]);
+        let half = (w * h / 2) as usize;
+        let picture = [red.repeat(half), blue.repeat(half)].concat();
+        let picture = crate::frame::Frame::from_bgra(w, h, picture).unwrap();
+        let root = tempfile::tempdir().unwrap();
+        let take = Recovery::sample(root.path(), &[(picture, 0..30)]);
+        let work = Work::headless();
+        let clip = take.restore(&root.path().join("open.mp4"), &work).unwrap();
+        let seen = clip.frame_at(0, &work).unwrap().into_uncovered();
+        assert_eq!((seen.width(), seen.height()), (w, h));
+        for (at, there, gone) in [((4, 4), 16, 0), ((w - 3, h - 3), 0, 16)] {
+            let color = seen.color(at);
+            let channel = |shift: u32| color >> shift & 255;
+            assert!(channel(there) > 180 && channel(gone) < 80, "{color:06x}");
+        }
+    }
+
     /// A recording of everything that happens must not outlive the one who
     /// wanted it.
     #[test]

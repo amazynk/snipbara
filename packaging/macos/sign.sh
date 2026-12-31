@@ -19,7 +19,9 @@ command=${2:-packaging/macos/build.sh}
 from=$(cd "$from" && pwd)
 cd "$(dirname "$0")/../.."
 set -- "$from"/*.p12
-[ $# -eq 1 ] && [ -f "$1" ] || fail "Expected one .p12 in that folder."
+if [ $# -ne 1 ] || [ ! -f "$1" ]; then
+    fail "Expected one .p12 in that folder."
+fi
 [ -f "$from/p12-password.txt" ] || fail "p12-password.txt is missing."
 
 old=$(umask)

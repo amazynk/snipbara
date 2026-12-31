@@ -338,7 +338,7 @@ impl Track {
             Ok(Reader {
                 source,
                 video: self.0,
-                scratch: vec![0; yuv::len(self.0)],
+                scratch: vec![],
                 _runtime: runtime,
             })
         }
@@ -391,31 +391,28 @@ impl Reader {
                 ensure!(index == expected, "Decoder skipped a selected frame");
                 let buffer = sample.ConvertToContiguousBuffer()?;
                 if let Ok(surface) = buffer.cast::<IMF2DBuffer>() {
-                    ensure!(
-                        surface.GetContiguousLength()? as usize == self.scratch.len(),
-                        "Video dimensions changed"
-                    );
+                    let length = surface.GetContiguousLength()? as usize;
+                    self.scratch.resize(length, 0);
                     surface.ContiguousCopyTo(&mut self.scratch)?;
                 } else {
                     let (mut ptr, mut size) = (ptr::null_mut(), 0);
                     buffer.Lock(&mut ptr, None, Some(&mut size))?;
-                    if size as usize == self.scratch.len() {
-                        self.scratch
-                            .copy_from_slice(std::slice::from_raw_parts(ptr, size as usize));
-                    }
+                    self.scratch.clear();
+                    self.scratch
+                        .extend_from_slice(std::slice::from_raw_parts(ptr, size as usize));
                     buffer.Unlock()?;
-                    ensure!(
-                        size as usize == self.scratch.len(),
-                        "Unexpected NV12 stride"
-                    );
                 }
-                let (w, h) = self.video.size();
-                let (luma, uv) = self.scratch.split_at(w as usize * h as usize);
-                return yuv::decode::<true>(
-                    self.video,
-                    [luma, uv, &[]],
-                    [w as usize, w as usize, 0],
+                // The decoder works in blocks of 16. A video with 1080 rows
+                // comes with 1088, and the colors begin after the last of them.
+                let now = self.source.GetCurrentMediaType(STREAM)?;
+                let wide = (now.GetUINT64(&MF_MT_FRAME_SIZE)? >> 32) as usize;
+                let rows = self.scratch.len() * 2 / (wide * 3).max(1);
+                ensure!(
+                    rows * wide * 3 / 2 == self.scratch.len(),
+                    "Unexpected NV12 layout"
                 );
+                let (luma, uv) = self.scratch.split_at(rows * wide);
+                return yuv::decode::<true>(self.video, [luma, uv, &[]], [wide, wide, 0]);
             }
         }
     }
