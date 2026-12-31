@@ -6,8 +6,8 @@
 # packaging/macos/dmg.sh is one.
 # FOLDER has one .p12 with the certificate and its key, the password for it in
 # p12-password.txt and, if the .p12 lacks it, Apple's DeveloperIDG2CA.cer.
-# Keep it outside Git. The key is only ever in a temporary keychain. The list
-# of keychains that macOS searches stays as it is.
+# Keep it outside Git. The key is only ever in a temporary keychain. On your
+# Mac, the list of keychains that macOS searches stays as it is.
 set -eu
 fail() {
     echo "sign.sh: $1" >&2
@@ -47,6 +47,11 @@ if [ -f "$from/DeveloperIDG2CA.cer" ]; then
 fi
 security set-key-partition-list -S apple-tool:,apple: -s -k "$secret" "$keychain" >/dev/null
 umask "$old"
+# The Macs at GitHub only sign with a keychain that is on that list. They are
+# gone afterwards.
+if [ -n "${GITHUB_ACTIONS:-}" ]; then
+    security list-keychains -d user -s "$keychain" "$HOME/Library/Keychains/login.keychain-db"
+fi
 identity=$(security find-identity -p codesigning "$keychain" |
     sed -n 's/^ *1) \([0-9A-F]\{40\}\) "Developer ID Application: .*/\1/p' | head -1)
 [ -n "$identity" ] || fail "No Developer ID Application certificate in the .p12."
