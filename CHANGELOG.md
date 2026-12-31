@@ -2,7 +2,7 @@
 
 All notable changes to Snipbara are recorded here.
 
-## Unreleased
+## [0.1.1]
 
 - **A blur stays for the whole recording.** Blur and pixelate ended after three seconds, and the
   rest of the video showed what was under them. If you blurred something in a recording with
