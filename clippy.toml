@@ -1,0 +1,18 @@
+disallowed-methods = [
+    { path = "winit::window::Window::set_minimized", reason = "On Wayland a minimized window never comes back by itself. `App::minimize` and `App::unminimize` open another one there" },
+    { path = "winit::window::Window::set_resizable", reason = "Wayland ends an app whose smallest size is above its largest, even for a moment. `Limits::apply` sets all three in the right order" },
+    { path = "winit::window::Window::set_min_inner_size", reason = "Wayland ends an app whose smallest size is above its largest, even for a moment. `Limits::apply` sets all three in the right order" },
+    { path = "winit::window::Window::set_max_inner_size", reason = "Wayland ends an app whose smallest size is above its largest, even for a moment. `Limits::apply` sets all three in the right order" },
+    { path = "snipbara_engine::jobs::Work::headless", reason = "It lets slow work hold up the window. Start it with `jobs::work`, which hands out a `Work`" },
+    { path = "std::thread::spawn", reason = "Nobody would notice a panic and the window would wait for ever. Use `jobs::work`, or `jobs::run` for something that goes on" },
+    { path = "std::thread::Builder::spawn", reason = "Nobody would notice a panic and the window would wait for ever. Use `jobs::work`, or `jobs::run` for something that goes on" },
+    { path = "std::fs::hard_link", reason = "Both names are the same file, so an app that gets one can change the other. Copy it, like `duplicate` in the engine's `clip.rs`" },
+    { path = "std::env::current_exe", reason = "An AppImage runs from a folder that is gone once it quits. `entry::program` in `src/linux/` knows the file that stays" },
+    # Only there on Linux.
+    { path = "snipbara::linux::float::Floats::felt", allow-invalid = true, reason = "The desktop also says there when the next picture of a motion is due. `Panel::felt` keeps that, or the motion would stutter" },
+]
+disallowed-types = [
+    { path = "std::sync::Mutex", reason = "One panic would reach everyone who shares it, up to a callback of macOS, where it ends the app during a recording", replacement = "std::sync::nonpoison::Mutex" },
+    { path = "std::sync::Condvar", reason = "It only waits for locks that pass a panic on", replacement = "std::sync::nonpoison::Condvar" },
+    { path = "std::sync::RwLock", reason = "It passes a panic on, like Mutex", replacement = "std::sync::nonpoison::RwLock" },
+]

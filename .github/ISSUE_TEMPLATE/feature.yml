@@ -1,0 +1,34 @@
+name: Feature request
+description: Something you would like Snipbara to do
+labels: [enhancement]
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: The task matters more than the button you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could Snipbara help?
+  - type: input
+    id: version
+    attributes:
+      label: Version of Snipbara
+      placeholder: "0.1.0"
+  - type: input
+    id: system
+    attributes:
+      label: System and desktop
+      placeholder: macOS 15.2, Windows 11, or Fedora 42 with GNOME on Wayland
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps you take today
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Only if something fails along the way. Help in Snipbara shows it.

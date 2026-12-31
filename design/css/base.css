@@ -1,0 +1,117 @@
+/* Snipbara on macOS 27. Sizes, corners and colors are what AppKit 27.3 reports
+   for standard controls. Glass is only for controls that float over content.
+   Neutral everywhere, one accented button per window, red for recording. */
+:root {
+  color-scheme: light;
+  --font: -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --big: 1;
+  --paper: #ffffff; --under: #f6f6f6; --card: #ffffff; --group: rgba(0, 0, 0, .035);
+  --ink: rgba(0, 0, 0, .85); --ink-2: rgba(0, 0, 0, .64); --ink-3: rgba(0, 0, 0, .57);
+  --line: rgba(0, 0, 0, .1); --line-2: rgba(0, 0, 0, .16);
+  --fill: rgba(0, 0, 0, .075); --fill-2: rgba(0, 0, 0, .13); --hover: rgba(0, 0, 0, .05);
+  --accent: #0a7d74; --accent-2: #096e66; --on-accent: #ffffff; --accent-soft: rgba(10, 125, 116, .12); --accent-ink: #076a62;
+  --focus: rgba(10, 125, 116, .5);
+  --red: #e3242b; --rec: #ff383c; --rec-fill: #df2229; --red-soft: rgba(255, 56, 60, .12); --blue: #0088ff;
+  --glass: rgba(250, 250, 250, .93); --glass-edge: rgba(0, 0, 0, .2); --glass-shine: rgba(255, 255, 255, .8);
+  --pop: rgba(248, 248, 248, .95);
+  --rim: 0 0 0 .5px rgba(0, 0, 0, .22);
+  --lift-1: 0 1px 3px rgba(0, 0, 0, .08); --lift-2: 0 8px 28px rgba(0, 0, 0, .2); --lift-3: 0 20px 60px rgba(0, 0, 0, .34);
+  --wave: rgba(0, 0, 0, .3);
+}
+[data-theme=dark] {
+  color-scheme: dark;
+  --paper: #282827; --under: #1e1e1e; --card: rgba(255, 255, 255, .05); --group: rgba(255, 255, 255, .05);
+  --ink: rgba(255, 255, 255, .87); --ink-2: rgba(255, 255, 255, .68); --ink-3: rgba(255, 255, 255, .58);
+  --line: rgba(255, 255, 255, .12); --line-2: rgba(255, 255, 255, .19);
+  --fill: rgba(255, 255, 255, .09); --fill-2: rgba(255, 255, 255, .16); --hover: rgba(255, 255, 255, .06);
+  --accent: #0c8177; --accent-2: #0d867c; --accent-soft: rgba(63, 200, 186, .17); --accent-ink: #4fcabd; --focus: rgba(63, 200, 186, .55);
+  --red: #ff6165; --rec: #ff4245; --red-soft: rgba(255, 66, 69, .17); --blue: #0091ff;
+  --glass: rgba(44, 44, 43, .92); --glass-edge: rgba(0, 0, 0, .6); --glass-shine: rgba(255, 255, 255, .16);
+  --pop: rgba(46, 46, 45, .94);
+  --rim: 0 0 0 .5px rgba(0, 0, 0, .7), inset 0 0 0 .5px rgba(255, 255, 255, .14);
+  --lift-1: 0 1px 3px rgba(0, 0, 0, .3); --lift-2: 0 8px 28px rgba(0, 0, 0, .45); --lift-3: 0 20px 60px rgba(0, 0, 0, .6);
+  --wave: rgba(255, 255, 255, .3);
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #0c2f38; }
+body { font: 400 calc(13px * var(--big))/calc(16px * var(--big)) var(--font); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+button, input, textarea { font: inherit; color: inherit; background: none; border: 0; padding: 0; outline: 0; }
+button { cursor: default; } input, textarea, [contenteditable=true] { user-select: text; -webkit-user-select: text; }
+b { font-weight: 600; } small { font-size: calc(11px * var(--big)); line-height: calc(14px * var(--big)); color: var(--ink-2); }
+hr { border: 0; width: 1px; align-self: stretch; background: var(--line); }
+canvas { display: block; }
+.grow { flex: 1; min-width: 0; }
+.ico { display: block; flex: none; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible:not(input, textarea, [contenteditable]) { outline: 3px solid var(--focus); outline-offset: 1px; }
+/* clip, so that tabbing to something on its way in never scrolls the stage */
+#root { position: absolute; left: 0; top: 0; overflow: clip; transform-origin: 0 0; }
+#desk { position: absolute; inset: 0; }
+#windows, #pins, #select-slot { position: absolute; inset: 0; pointer-events: none; }
+#windows > *, #pins > * { pointer-events: auto; }
+#windows { transition: opacity .16s; } #windows.away { opacity: 0; pointer-events: none; } #windows.away > * { pointer-events: none; }
+
+/* Regular Liquid Glass: diffused, neutral, a hairline and a lit top edge. It lets
+   just enough through that text stays 4.5 to 1 and icons 3 to 1 over anything. */
+.glass { background: var(--glass); backdrop-filter: blur(26px) saturate(1.8); -webkit-backdrop-filter: blur(26px) saturate(1.8); box-shadow: 0 0 0 .5px var(--glass-edge), inset 0 .75px 0 var(--glass-shine), inset 0 0 10px rgba(255, 255, 255, .08), var(--lift-2); }
+
+/* Buttons. 28 and 36 are capsules, 24 is a rounded rectangle. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 28px; padding: 0 14px; border-radius: 14px; font-weight: 400; white-space: nowrap; position: relative; background: var(--fill); }
+.btn:hover { background: linear-gradient(var(--hover), var(--hover)), var(--fill); } .btn:active, .btn.open { background: var(--fill-2); } .btn:disabled { opacity: .4; } .btn:disabled:not(.ink) { background: var(--fill); }
+.btn.small { height: 24px; padding: 0 11px; border-radius: 6px; } .btn.big { height: 36px; padding: 0 18px; border-radius: 18px; } .btn.full { width: 100%; }
+.btn .ico:first-child { margin-left: -3px; }
+.btn.ink, .btn.ink:hover { background: var(--accent); color: var(--on-accent); font-weight: 500; } .btn.ink:hover { background: var(--accent-2); } .btn.ink:active { filter: brightness(.9); }
+.btn.bare { background: none; } .btn.bare:hover { background: var(--fill); } .btn.bare.lit { background: var(--fill-2); }
+.btn.red { background: var(--rec-fill); color: #fff; } .btn.red:hover { background: var(--rec-fill); filter: brightness(1.08); } .btn.red:active { filter: brightness(.9); } .btn.danger { color: var(--red); }
+.btn.did { background: var(--fill); font-weight: 500; } .btn.did .ico { color: var(--accent-ink); }
+/* A key looks like a key, so nobody reads it as part of the words beside it. */
+.btn kbd, .leave-b kbd, .toast kbd, #hint kbd { display: inline-grid; place-items: center; min-width: calc(20px * var(--big)); height: calc(20px * var(--big)); padding: 0 6px; border-radius: 6px; background: var(--fill); color: var(--ink-2); font-size: calc(12px * var(--big)); font-weight: 400; } .btn kbd { margin-right: -7px; } .btn:is(.ink, .rec, .stop) kbd { background: rgba(0, 0, 0, .2); color: inherit; } #hint kbd { background: rgba(255, 255, 255, .18); color: #fff; }
+.ib { display: inline-grid; place-items: center; width: 32px; height: 28px; border-radius: 14px; color: var(--ink); flex: none; position: relative; }
+.ib:hover:enabled, .ib.open { background: var(--hover); } .ib:active:enabled, .ib.on { background: var(--fill-2); } .ib:disabled { opacity: .4; } .ib.round { width: 28px; }
+/* Bigger than it looks, for fingers on a Mac with a touch display. */
+@media (pointer: coarse) { .ib::after, .btn::after { content: ""; position: absolute; inset: -8px -4px; } }
+.link { color: var(--accent-ink); padding: 4px 2px; } .link:hover { text-decoration: underline; text-underline-offset: 3px; } .link:active { opacity: .7; }
+kbd { font: 400 calc(13px * var(--big))/1 var(--font); color: var(--ink-3); } .keys { display: inline-flex; gap: 1px; letter-spacing: .02em; }
+#say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.reddot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--rec); flex: none; }
+/* Toolbar items that belong together share one piece of glass. */
+.tbg { display: flex; align-items: center; height: 36px; padding: 0 4px; border-radius: 18px; background: var(--group); box-shadow: 0 0 0 .5px var(--line-2); flex: none; } .tbg .ib { width: 35px; } .tbg.quiet { visibility: hidden; opacity: 0; } .tbg { transition: opacity .15s, visibility .15s; } .tbg hr { margin: 9px 2px; background: var(--line); }
+.tb-prom { height: 36px; border-radius: 18px; padding: 0 16px; }
+
+/* Value selection fills the segment. Tabs are lighter, with an outline. */
+.seg { position: relative; display: inline-flex; border-radius: 14px; background: var(--fill); isolation: isolate; }
+.seg button { height: 28px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: inherit; white-space: nowrap; }
+.seg .mark { position: absolute; z-index: -1; left: 0; top: 0; height: 100%; border-radius: inherit; background: var(--fill-2); transition: transform var(--t-quick) var(--e-quick), width var(--t-quick) var(--e-quick); }
+.seg button:hover:not(.on) { background: var(--hover); } .seg button:active:not(.on) { background: var(--fill); } .seg.tabs .mark { top: 1.5px; height: calc(100% - 3px); background: var(--card); box-shadow: 0 0 0 .5px var(--line-2); } .seg.tabs .on { font-weight: 600; }
+.seg.small { border-radius: 6px; } .seg.small button { height: 24px; padding: 0 10px; } .seg.wide { display: flex; } .seg.wide button { flex: 1; padding: 0 4px; }
+.seg [data-id=rec] .ico { color: var(--rec); stroke-width: 0; }
+.popup { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px 0 10px; border-radius: 6px; background: var(--fill); } .popup:hover, .popup.open { background: var(--fill-2); }
+
+.switch { width: 44px; height: 20px; border-radius: 10px; background: var(--fill-2); position: relative; transition: background .16s; flex: none; }
+.switch i { position: absolute; left: 1.5px; top: 1.5px; width: 26px; height: 17px; border-radius: 9px; background: #fff; box-shadow: 0 .5px 3px rgba(0, 0, 0, .25); transition: transform var(--t-quick) var(--e-quick); } .switch::after, .slider::after { content: ""; position: absolute; inset: -4px 0; } .switch.on { background: var(--accent); } .switch.on i { transform: translateX(15px); } .switch:active i { background: rgba(255, 255, 255, .82); }
+.slider { position: relative; width: 90px; height: 20px; --v: 0; } .slider.wide { width: 100%; } .slider .track { position: absolute; left: 0; right: 0; top: 7px; height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; } .slider .fill { position: absolute; inset: 0; transform-origin: 0 0; transform: scaleX(calc(.05 + var(--v) * .92)); background: var(--accent); border-radius: 3px; } .slider .knob { position: absolute; top: 2px; left: calc(var(--v) * (100% - 14px) - 3px); width: 20px; height: 16px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .12), 0 1px 5px rgba(0, 0, 0, .2); transition: transform .14s; } .slider:focus-visible { outline: 0; } .slider:focus-visible .knob { box-shadow: 0 0 0 3px var(--focus), 0 1px 5px rgba(0, 0, 0, .2); } .slider.held .knob { transform: scale(1.22); background: rgba(255, 255, 255, .7); }
+
+/* Things that pop up */
+#tip { position: absolute; z-index: 999; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; background: var(--pop); backdrop-filter: blur(20px); box-shadow: var(--rim), 0 3px 10px rgba(0, 0, 0, .16); font-size: 11px; line-height: 14px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .1s; } #tip.on { opacity: 1; } #tip kbd { font-size: 11px; }
+.pop { position: absolute; z-index: 400; border-radius: 14px; background: var(--pop); backdrop-filter: blur(34px) saturate(1.8); -webkit-backdrop-filter: blur(34px) saturate(1.8); box-shadow: var(--rim), var(--lift-3); }
+.menu { padding: 5px; min-width: 190px; } .menu hr { width: auto; height: 1px; margin: 5px 10px; } .menu-title { padding: 5px 10px 2px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--ink-3); }
+.menu-item { width: 100%; display: flex; align-items: center; gap: 7px; min-height: 24px; padding: 3px 10px; border-radius: 9px; text-align: left; } .menu-item .keys { margin-left: 22px; } .menu-item.danger { color: var(--red); } .menu-item:is(:hover, :focus):not(:disabled) { background: var(--accent); color: var(--on-accent); outline: 0; } .menu:has(:focus) .menu-item:hover:not(:focus):not(:disabled) { background: none; color: inherit; } .menu-item:is(:hover, :focus):not(:disabled) :is(kbd, small) { color: inherit; } .menu-item:disabled { color: var(--ink-3); } .menu-item .tick { width: 13px; margin-left: -4px; } .menu-item canvas { border-radius: 4px; box-shadow: 0 0 0 .5px var(--line-2); margin: 2px 2px 2px 0; }
+.toast { position: absolute; z-index: 330; display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 18px 0 14px; border-radius: 20px; white-space: nowrap; } .toast .btn { margin-right: -11px; border-radius: 14px; background: var(--fill); } .toast.warn .toast-ic { color: var(--red); } .toast .ib { width: 24px; height: 24px; margin: 0 -8px 0 -2px; color: var(--ink-2); } .toast .btn:not(:last-child) { margin-right: 0; } .toast q { quotes: none; color: var(--ink-2); margin-left: 8px; }
+.spin { display: inline-grid; animation: spin .9s linear infinite; } @keyframes spin { to { transform: rotate(1turn); } }
+.len { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 9px; background: rgba(20, 20, 20, .86); color: #fff; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* Whatever can be pressed or dragged answers the pointer, also where a control has colors of its own. */
+.switch:hover { box-shadow: 0 0 0 3px var(--hover); background: color-mix(in srgb, var(--ink) 22%, transparent); } .switch.on:hover { background: var(--accent-2); } .slider:hover .knob { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .3), 0 0 0 4px var(--hover), 0 1px 4px rgba(0, 0, 0, .3); } .slider:hover .track { background: var(--fill-2); }
+.btn.did:hover, .toast .btn:hover { background: var(--fill-2); } .card .card-x:hover { background: var(--ink); color: var(--paper); }
+
+/* The strip that is not part of the app */
+#dev { position: absolute; z-index: 350; left: 62%; top: 4px; transform: translateX(-50%); display: flex; gap: 4px; } .dev-b { height: 22px; padding: 0 11px; border-radius: 11px; background: rgba(255, 255, 255, .16); color: #eef6f6; font-size: 12px; font-weight: 500; display: grid; place-items: center; } .dev-b:hover, .dev-b.open { background: rgba(255, 255, 255, .28); } .theme-b { padding: 0; width: 26px; } .recording #dev, .picking #dev { opacity: .55; }
+.dev-list { display: grid; grid-template-columns: repeat(4, 158px); gap: 12px 4px; padding: 14px 10px; } .dev-list b { display: block; padding: 0 8px 3px; font-size: 11px; color: var(--ink-3); } .dev-list button { display: block; width: 100%; text-align: left; padding: 4px 8px; border-radius: 8px; } .dev-list button:hover { background: var(--accent); color: #fff; }
+
+/* Menu bar */
+#menubar { position: absolute; z-index: 60; left: 0; right: 0; top: 0; height: 30px; padding: 0 14px 0 8px; display: flex; align-items: center; font-size: 13px; color: #fff; text-shadow: 0 0 6px rgba(0, 0, 0, .25); } #menubar > * { flex: none; } #menubar > .grow { flex: 1; } .mb-menu { height: 24px; line-height: 24px; padding: 0 11px; border-radius: 12px; } .mb-app { font-weight: 700; } .mb-menu.open, .mb-item.open { background: rgba(255, 255, 255, .24); } #menubar.ours ~ * { --x: 0; }
+.mb-item { width: 34px; height: 24px; border-radius: 12px; display: grid; place-items: center; margin-right: 6px; } .mb-sys { margin-right: 16px; } .mb-bat { width: 24px; height: 12px; border: 1.3px solid rgba(255, 255, 255, .65); border-radius: 4px; padding: 1.5px; margin-right: 16px; } .mb-bat i { display: block; width: 74%; height: 100%; border-radius: 1.6px; background: #fff; } .mb-clock { font-variant-numeric: tabular-nums; }
+.mb-rec { height: 22px; padding: 0 10px; margin-right: 14px; border-radius: 11px; background: var(--rec-fill); color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px; text-shadow: none; } .mb-rec i { width: 8px; height: 8px; border-radius: 2px; background: #fff; } .mb-rec.paused { background: rgba(255, 255, 255, .25); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: .01ms !important; animation-duration: .01ms !important; } .spin { animation-duration: 1.6s !important; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: #f4f4f4; --pop: #f7f7f7; } [data-theme=dark] { --glass: #333332; --pop: #333332; } }
+@media (prefers-contrast: more) { :root { --line: rgba(0, 0, 0, .45); --line-2: rgba(0, 0, 0, .6); --ink-2: rgba(0, 0, 0, .75); --ink-3: rgba(0, 0, 0, .65); } [data-theme=dark] { --line: rgba(255, 255, 255, .5); --line-2: rgba(255, 255, 255, .65); --ink-2: rgba(255, 255, 255, .8); --ink-3: rgba(255, 255, 255, .7); } }

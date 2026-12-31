@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     role="img" aria-labelledby="name description" width="1024" height="1024" viewBox="-4 -4 264 264">
+  <title id="name">Snipbara</title>
+  <desc id="description">A capybara holding a white screen capture frame with a white selection pointer, with a red record button balanced on its head.</desc>
+  <defs>
+    <!-- The tile occupies 256 units, with 4 units of clear space on each side. -->
+    <clipPath id="tile">
+      <path d="M 68 0 H 188
+               C 211 0 224 2 235 10 C 245 17 251 27 254 41 C 256 50 256 58 256 68
+               V 188 C 256 211 254 224 246 235 C 239 245 229 251 215 254 C 206 256 198 256 188 256
+               H 68 C 45 256 32 254 21 246 C 11 239 5 229 2 215 C 0 206 0 198 0 188
+               V 68 C 0 45 2 32 10 21 C 17 11 27 5 41 2 C 50 0 58 0 68 0 Z"/>
+    </clipPath>
+    <radialGradient id="teal" gradientUnits="userSpaceOnUse" cx="34" cy="6" r="303">
+      <stop offset="0" stop-color="#24D3BC"/>
+      <stop offset=".45" stop-color="#009E9C"/>
+      <stop offset="1" stop-color="#005668"/>
+    </radialGradient>
+    <linearGradient id="fur" gradientUnits="userSpaceOnUse" x1="100" y1="58" x2="150" y2="164">
+      <stop offset="0" stop-color="#E0A566"/>
+      <stop offset=".5" stop-color="#C98D50"/>
+      <stop offset="1" stop-color="#AC713C"/>
+    </linearGradient>
+    <linearGradient id="light-fur" gradientUnits="userSpaceOnUse" x1="50" y1="60" x2="213" y2="80">
+      <stop offset="0" stop-color="#EDB97C"/>
+      <stop offset="1" stop-color="#F3C890"/>
+    </linearGradient>
+    <linearGradient id="blush" gradientUnits="userSpaceOnUse" x1="150" y1="99" x2="170" y2="111">
+      <stop offset="0" stop-color="#E4906A"/>
+      <stop offset="1" stop-color="#D97F58"/>
+    </linearGradient>
+    <linearGradient id="dark-fur" gradientUnits="userSpaceOnUse" x1="128" y1="48" x2="128" y2="160">
+      <stop offset="0" stop-color="#93603A"/>
+      <stop offset="1" stop-color="#6B411F"/>
+    </linearGradient>
+    <linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="128" y1="54" x2="128" y2="160">
+      <stop offset="0" stop-color="#3D2515"/>
+      <stop offset="1" stop-color="#22120A"/>
+    </linearGradient>
+    <linearGradient id="white" x2=".1" y2="1">
+      <stop stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E8F8FB"/>
+    </linearGradient>
+    <linearGradient id="screen-glass" x2=".55" y2="1">
+      <stop stop-color="#17677E"/>
+      <stop offset=".5" stop-color="#0D415D"/>
+      <stop offset="1" stop-color="#071F36"/>
+    </linearGradient>
+    <radialGradient id="record-red" cx=".34" cy=".17" r=".84">
+      <stop stop-color="#FF7254"/>
+      <stop offset=".52" stop-color="#FF363C"/>
+      <stop offset="1" stop-color="#EB1138"/>
+    </radialGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#FF373D" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#FF7052" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft-shadow" x="-.2" y="-.2" width="1.4" height="1.5" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+  </defs>
+
+  <g id="artwork" clip-path="url(#tile)">
+    <rect width="256" height="256" fill="url(#teal)"/>
+    <g transform="translate(0 4)" opacity=".38" filter="url(#soft-shadow)" fill="#002637">
+      <circle cx="124" cy="37" r="21"/>
+      <use xlink:href="#head"/>
+      <rect x="32" y="141" width="184" height="91" rx="18"/>
+    </g>
+    <g id="capybara">
+      <g fill="url(#fur)">
+        <path id="head" d="M 40 164 V 104 C 40 78 60 60 88 58 C 118 55 150 56 176 60
+                           C 198 63 216 74 218 94 C 219 108 218 120 214 130
+                           C 210 144 200 154 186 158 V 164 H 40 Z"/>
+      </g>
+      <!-- Light along the top of the head. -->
+      <g fill="url(#light-fur)">
+        <path id="rim" d="M 50 88 C 56 70 70 60 88 58 C 118 55 150 56 176 60
+                          C 192 62 206 68 213 80 C 203 71 190 67 176 65
+                          C 150 61 118 60.5 90 63.5 C 74 65.5 60 73 50 88 Z"/>
+      </g>
+      <g fill="url(#blush)">
+        <path id="cheek" d="M 150 105 a 10 6 0 1 0 20 0 a 10 6 0 1 0 -20 0 Z"/>
+      </g>
+      <!-- The ear and three whisker spots. -->
+      <g fill="url(#dark-fur)">
+        <path id="markings" d="M 71.2 46.8 A 12 15 -20 1 0 81.4 75 A 12 15 -20 1 0 71.2 46.8 Z
+                               M 186.4 102 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z
+                               M 195.4 106 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z
+                               M 184.4 111 a 1.7 1.7 0 1 0 3.4 0 a 1.7 1.7 0 1 0 -3.4 0 Z"/>
+      </g>
+      <g fill="url(#ink)">
+        <path id="inner-ear" d="M 74.2 53.4 A 6 9 -20 1 0 80.4 70.4 A 6 9 -20 1 0 74.2 53.4 Z"/>
+      </g>
+      <!-- The eye, the nostril and the mouth. -->
+      <g fill="url(#ink)">
+        <path id="face" d="M 143.5 84 a 6.5 6.5 0 1 0 13 0 a 6.5 6.5 0 1 0 -13 0 Z
+                           M 202.4 77.9 A 4.2 2.8 30 1 0 209.6 82.1 A 4.2 2.8 30 1 0 202.4 77.9 Z
+                           M 216.5 118 C 207 124 196 125.5 184 122
+                           C 195.5 128.5 208 127.5 216 122.5 Z"/>
+      </g>
+      <!-- The lowered eyelid. -->
+      <g fill="url(#dark-fur)">
+        <path id="lid" d="M 142 84.6 a 8 8 0 0 1 16 0 Z"/>
+      </g>
+      <g fill="#FFF9E7">
+        <path id="glint" d="M 151 87.6 a 1.5 1.5 0 1 0 3 0 a 1.5 1.5 0 1 0 -3 0 Z"/>
+      </g>
+    </g>
+    <g id="record">
+      <circle cx="124" cy="37" r="33" fill="url(#aura)"/>
+      <circle id="button" cx="124" cy="37" r="21" fill="url(#white)"/>
+      <circle cx="124" cy="37" r="15.5" fill="url(#record-red)"/>
+      <path d="M115 32 Q117 28 122 27" stroke="#FFBAB3" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="viewfinder">
+      <rect id="screen" x="32" y="141" width="184" height="91" rx="18" fill="url(#screen-glass)"/>
+      <path d="M50 141H198 Q214 141 216 158 L32 218 V159 Q32 141 50 141Z" fill="#A3E3EC" opacity=".105"/>
+      <rect x="36" y="145" width="176" height="83" rx="14" stroke="#D3F3FF" stroke-width="8" stroke-opacity=".42" fill="none"/>
+      <path d="M38 172V159Q38 147 50 147H80 M168 147H198Q210 147 210 159V172
+               M38 201V214Q38 226 50 226H80 M168 226H198Q210 226 210 214V201"
+            fill="none" stroke="url(#white)" stroke-width="12" stroke-linecap="round"/>
+
+      <path id="cursor" fill="url(#white)" d="M103 170Q101.4 165.4 106 167L146 181Q151 182.75 146 185L132.5 189.6L145.8 202.9Q147.9 205 145.8 207.1L141 211.9Q138.9 214 136.8 211.9L123.5 198.6L119.2 211.7Q117.3 216.8 115.3 211.7Z"/>
+    </g>
+    <g id="hands">
+      <use xlink:href="#paws" y="3.2" opacity=".26" fill="#02192F"/>
+      <g fill="url(#dark-fur)">
+        <path id="paws" d="M 71 134 H 79 a 11 11 0 0 1 11 11 V 149 a 11 11 0 0 1 -11 11 H 71
+                           a 11 11 0 0 1 -11 -11 V 145 a 11 11 0 0 1 11 -11 Z
+                           M 129 134 H 137 a 11 11 0 0 1 11 11 V 149 a 11 11 0 0 1 -11 11 H 129
+                           a 11 11 0 0 1 -11 -11 V 145 a 11 11 0 0 1 11 -11 Z"/>
+      </g>
+      <g fill="url(#ink)">
+        <path id="toes" d="M 69.1 150 h 1.8 v 9.6 h -1.8 Z M 79.1 150 h 1.8 v 9.6 h -1.8 Z
+                           M 127.1 150 h 1.8 v 9.6 h -1.8 Z M 137.1 150 h 1.8 v 9.6 h -1.8 Z"/>
+      </g>
+    </g>
+  </g>
+</svg>

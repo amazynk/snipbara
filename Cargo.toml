@@ -1,0 +1,115 @@
+[workspace]
+members = ["crates/snipbara-engine"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.103"
+license = "MIT"
+repository = "https://github.com/amazynk/snipbara"
+homepage = "https://amazynk.com/snipbara/"
+publish = false
+
+# A dropped error has to say why that is fine, see `errors.rs` in the engine.
+[workspace.lints.clippy]
+let_underscore_must_use = "warn"
+unused_result_ok = "warn"
+# It ends the app when its terminal is gone. `note!` also writes to the journal.
+print_stderr = "warn"
+
+[workspace.dependencies]
+ab_glyph = "0.2.33"
+anyhow = "1"
+png = "0.18"
+tempfile = "3"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSError", "NSString"] }
+
+[package]
+name = "snipbara"
+description = "Native screen recorder for macOS, Windows and Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+png.workspace = true
+tempfile.workspace = true
+snipbara-engine = { path = "crates/snipbara-engine" }
+ab_glyph.workspace = true
+# Screen readers: VoiceOver, Narrator and Orca through one tree. MIT or Apache-2.0.
+accesskit = "0.25.2"
+accesskit_winit = "0.34.2"
+arboard = { version = "3.7", features = ["wayland-data-control"] }
+bytemuck = { version = "1", features = ["derive"] }
+global-hotkey = "0.11"
+# What wgpu and winit complain about ends up in our log. MIT or Apache-2.0.
+log = { version = "0.4", features = ["std"] }
+pollster = "0.4"
+rfd = "0.18"
+# What Whisper heard, as the engine already uses it. MIT or Apache-2.0.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+wgpu = { version = "30", default-features = false, features = ["std", "metal", "dx12", "vulkan", "wgsl"] }
+winit = "0.30.13"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-vision = { version = "0.3.2", default-features = false, features = ["std", "VNRequest", "VNRequestHandler", "VNObservation", "VNRecognizeTextRequest", "VNDetectFaceRectanglesRequest", "VNDetectBarcodesRequest", "VNTypes", "objc2-core-foundation", "objc2-core-graphics"] }
+block2 = "0.6"
+objc2-speech = { version = "0.3.2", default-features = false, features = ["std", "block2", "SFSpeechRecognizer", "SFSpeechRecognitionRequest", "SFSpeechRecognitionTask", "SFSpeechRecognitionResult", "SFTranscription", "SFTranscriptionSegment"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["CGDirectDisplay", "CGPath", "CGBitmapContext", "CGContext", "CGGeometry", "CGWindow", "CGImage", "CGDataProvider", "CGColorSpace", "CGColor", "CGEvent", "CGEventSource", "CGEventTypes", "CGRemoteOperation", "CGError", "libc"] }
+objc2-core-foundation = "0.3.2"
+# Quick Look plays recordings. The engine uses the same crate. MIT.
+objc2-av-foundation = { version = "0.3.2", default-features = false, features = ["std", "AVPlayer", "AVPlayerItem", "AVPlayerLayer", "AVPlayerLooper", "objc2-quartz-core"] }
+objc2-foundation = { workspace = true, features = ["NSData", "NSAttributedString", "NSDictionary", "NSValue", "NSRegularExpression", "NSTextCheckingResult", "NSRange", "NSThread", "NSProcessInfo", "NSNotification", "NSRunLoop", "NSURL", "NSOperation", "NSError", "NSDate", "NSDateFormatter", "NSFormatter", "NSLocale", "NSFileManager", "NSUserDefaults"] }
+objc2-quartz-core = { version = "0.3.2", default-features = false, features = ["std", "CALayer", "CADisplayLink", "CATransaction", "CAAnimation", "CAMediaTiming", "CAMediaTimingFunction", "CAFrameRateRange", "CAShapeLayer", "CABase", "objc2-core-foundation", "objc2-core-graphics"] }
+objc2-app-kit = {version = "0.3.2", default-features = false, features = ["objc2-core-foundation", "NSApplication", "NSEvent", "NSMenu", "NSMenuItem", "NSStatusBar", "NSStatusItem", "NSStatusBarButton", "NSButton", "NSSegmentedControl", "NSBox", "NSControl", "NSResponder", "NSView", "NSPanel", "NSWindow", "objc2-quartz-core", "libc", "NSGraphics", "NSColor", "NSCursor", "NSBezierPath", "NSWorkspace", "NSSharingService", "NSRunningApplication", "NSImage", "NSImageRep", "NSGraphicsContext", "NSFont", "NSFontDescriptor", "NSCell", "block2", "NSDragging", "NSDraggingItem", "NSDraggingSession", "NSFilePromiseProvider", "NSPasteboard", "NSPasteboardItem", "NSAlert", "NSScreen", "NSTrackingArea", "NSTextField", "NSAppearance", "NSButtonCell", "NSText", "NSAccessibility", "NSAccessibilityProtocols", "NSAccessibilityConstants", "NSStringDrawing", "NSImageView", "NSAttributedString", "NSColorList", "NSColorPanel", "NSColorSpace", "NSAnimation", "NSAnimationContext", "NSProgressIndicator", "NSSlider", "NSScrollView", "NSClipView", "NSGlassEffectView", "NSToolbar", "NSToolbarItem", "NSSwitch", "NSPopUpButton", "objc2-core-graphics"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# The tray, the shortcut and a second start talk over D-Bus. Every Linux
+# desktop does that, and the window library already brings zbus. MIT.
+zbus = "5"
+# The tray icon and its menu, without GTK. Unlicense.
+ksni = { version = "0.3.7", default-features = false, features = ["async-io", "blocking"] }
+# The bar, the cards and their menus float over other apps. winit can only make
+# windows, and it already brings all of these. MIT.
+raw-window-handle = "0.6"
+rustix = { version = "1", features = ["event"] }
+smithay-client-toolkit = { version = "0.19.2", default-features = false }
+# The time on the clock of this place, for the names of captures.
+libc = "0.2"
+# Letters of any keyboard on what floats. winit has the same one.
+xkbcommon-dl = "0.4.2"
+wayland-backend = { version = "0.3", features = ["client_system"] }
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client", "staging"] }
+# With this, winit's errors reach the log. MIT.
+tracing = { version = "0.1", default-features = false, features = ["log"] }
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# It works on whole pictures too. People try debug builds, and there the first
+# picture of every motion came late.
+[profile.dev.package.snipbara-engine]
+opt-level = 2
+
+# Tests compare whole pictures. Without this they would take minutes.
+[profile.test.package.snipbara-engine]
+opt-level = 2
+
+[profile.release]
+strip = true
+lto = "thin"
+# Keeps the folders of whoever builds it, and with them their name, out of it.
+trim-paths = "object"
+
+[lints]
+workspace = true

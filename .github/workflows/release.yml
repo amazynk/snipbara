@@ -1,0 +1,231 @@
+name: Release
+
+# Push a tag vX.Y.Z, matching the version in Cargo.toml and Info.plist, to build
+# every package and open a draft release with them and SHA256SUMS. A run by hand
+# builds the same files without a release. packaging/README.md says more.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      epoch: ${{ steps.v.outputs.epoch }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: v
+        name: One version everywhere
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
+          plist=$(grep -A1 CFBundleShortVersionString packaging/macos/Info.plist |
+            sed -n 's/.*<string>\(.*\)<\/string>.*/\1/p')
+          if [ "$plist" != "${version%%-*}" ]; then
+            echo "::error::Info.plist has $plist, Cargo.toml has $version"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version"
+            exit 1
+          fi
+          test -f THIRD-PARTY-LICENSES.md
+          {
+            echo "version=$version"
+            echo "epoch=$(git log -1 --format=%ct)"
+          } >>"$GITHUB_OUTPUT"
+
+  macos:
+    needs: version
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      # A tag is a release. It fails without the Apple secrets.
+      REQUIRE_SIGNED: ${{ github.ref_type == 'tag' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - run: rustup target add aarch64-apple-darwin
+      - name: Check the Apple secrets before the long build
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_APP_IDENTITY: ${{ secrets.APPLE_SIGN_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: packaging/macos/ci-sign.sh --check
+      # No secrets here. The build runs every dependency's build script.
+      - name: Build the app
+        run: packaging/macos/build.sh
+      - name: Disk image, signed and notarised
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_SIGN_APP_IDENTITY: ${{ secrets.APPLE_SIGN_APP_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: packaging/macos/ci-sign.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  linux:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, arch: x86_64, deb: amd64 }
+          - { runner: ubuntu-24.04-arm, arch: aarch64, deb: arm64 }
+    runs-on: ${{ matrix.runner }}
+    # The oldest system with a new enough PipeWire, for the oldest glibc (2.36).
+    container: debian:12
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      SOURCE_DATE_EPOCH: ${{ needs.version.outputs.epoch }}
+      # appimagetool is an AppImage itself, and a container has no FUSE.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - name: Build tools and libraries
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git build-essential \
+            pkg-config clang libclang-dev libpipewire-0.3-dev libspa-0.2-dev libopus-dev \
+            nasm patchelf file desktop-file-utils
+      - uses: actions/checkout@v5
+      - name: Rust
+        run: |
+          curl -fsSL --proto '=https' https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >>"$GITHUB_PATH"
+      - run: rustup toolchain install
+      - name: appimagetool
+        run: |
+          mkdir -p /opt/appimagetool
+          curl -fsSL -o /opt/appimagetool/appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-${{ matrix.arch }}.AppImage"
+          chmod +x /opt/appimagetool/appimagetool
+          echo /opt/appimagetool >>"$GITHUB_PATH"
+      - name: Build
+        run: cargo build --release --locked
+      - name: Packages
+        run: |
+          export NO_BUILD=1
+          packaging/linux/deb.sh
+          packaging/linux/tarball.sh
+          packaging/linux/appimage.sh
+      # Without a display Snipbara stops, after its log has named the version.
+      # That shows each package's program loads.
+      - name: Try the packaged programs
+        run: |
+          unpacked=$(mktemp -d)
+          dpkg-deb -x "dist/snipbara_${VERSION}_${{ matrix.deb }}.deb" "$unpacked/deb"
+          tar -xzf "dist/snipbara-$VERSION-linux-${{ matrix.arch }}.tar.gz" -C "$unpacked"
+          desktop-file-validate "$unpacked/deb/usr/share/applications/com.amazynk.snipbara.desktop"
+          apt-get install -y --no-install-recommends "./dist/snipbara_${VERSION}_${{ matrix.deb }}.deb"
+          for program in /usr/bin/snipbara \
+            "$unpacked/snipbara-$VERSION-linux-${{ matrix.arch }}/bin/snipbara" \
+            "$PWD/dist/Snipbara-$VERSION-${{ matrix.arch }}.AppImage"; do
+            state=$(mktemp -d)
+            XDG_STATE_HOME="$state" XDG_DATA_HOME="$state" timeout 60 "$program" || true
+            cat "$state/snipbara/log.txt"
+            grep -q "Snipbara $VERSION," "$state/snipbara/log.txt"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      - run: rustup toolchain install
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - name: Program, zip and installer
+        shell: pwsh
+        run: packaging/windows/build.ps1
+      - name: Install and remove it once
+        shell: pwsh
+        run: |
+          $setup = "dist\Snipbara-$env:VERSION-x64-Setup.exe"
+          $installed = "$env:LOCALAPPDATA\Programs\Snipbara"
+          $quiet = '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'
+          $run = Start-Process $setup -ArgumentList $quiet -Wait -PassThru
+          if ($run.ExitCode -ne 0 -or -not (Test-Path "$installed\snipbara.exe")) { throw 'Installing failed' }
+          Start-Process "$installed\unins000.exe" -ArgumentList $quiet -Wait
+          # The uninstaller goes on in a copy of itself, so give it a while.
+          for ($i = 0; $i -lt 60 -and (Test-Path "$installed\snipbara.exe"); $i++) { Start-Sleep 1 }
+          if (Test-Path "$installed\snipbara.exe") { throw 'Removing failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [version, macos, linux, windows]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      # The website links to these names.
+      - name: Every file and SHA256SUMS
+        run: |
+          cd dist
+          printf '%s\n' \
+            "Snipbara-$VERSION-arm64.dmg" \
+            "Snipbara-$VERSION-x64-Setup.exe" \
+            "Snipbara-$VERSION-x64.zip" \
+            "Snipbara-$VERSION-x86_64.AppImage" \
+            "Snipbara-$VERSION-aarch64.AppImage" \
+            "snipbara_${VERSION}_amd64.deb" \
+            "snipbara_${VERSION}_arm64.deb" \
+            "snipbara-$VERSION-linux-x86_64.tar.gz" \
+            "snipbara-$VERSION-linux-aarch64.tar.gz" | LC_ALL=C sort >../expected
+          # A shell's * would sort differently in another locale.
+          find . -type f -printf '%P\n' | LC_ALL=C sort | diff ../expected -
+          xargs sha256sum -- <../expected >SHA256SUMS
+          cat SHA256SUMS
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+            --title "Snipbara $VERSION" dist/*

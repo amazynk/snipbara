@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.amazynk.snipbara</id>
+  <name>Snipbara</name>
+  <summary>Record the screen or take a picture of it</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="com.amazynk">
+    <name>Snipbara contributors</name>
+  </developer>
+  <description>
+    <p>Select an area, record a bug, trim the ends and paste the clip into a chat.</p>
+    <ul>
+      <li>Record an area, a window or the screen, with microphone and system sound</li>
+      <li>Take a picture, mark it up and cover what is private</li>
+      <li>Trim and crop recordings without another program</li>
+      <li>Copy and search text in pictures, on this computer, with Tesseract</li>
+    </ul>
+    <p>Snipbara is free and open source, and works without an account.</p>
+  </description>
+  <launchable type="desktop-id">com.amazynk.snipbara.desktop</launchable>
+  <url type="homepage">https://amazynk.com/snipbara/</url>
+  <url type="bugtracker">https://github.com/amazynk/snipbara/issues</url>
+  <url type="vcs-browser">https://github.com/amazynk/snipbara</url>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Recorder</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <provides>
+    <binary>snipbara</binary>
+  </provides>
+  <releases>
+    <release version="@VERSION@" date="@DATE@"/>
+  </releases>
+</component>

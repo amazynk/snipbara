@@ -1,0 +1,56 @@
+name: CI
+
+# What AGENTS.md asks for under Verification, on each system Snipbara runs on.
+# Clippy runs natively on Windows, so no other job needs that target.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        # macOS 26 has the glass that the bar and its tests use.
+        os: [ubuntu-24.04, macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      # Tests compare text, so Windows mustn't change the line endings.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v5
+      # The nightly, Clippy and rustfmt that rust-toolchain.toml names.
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pkg-config clang libclang-dev \
+            libpipewire-0.3-dev libspa-0.2-dev libopus-dev nasm tesseract-ocr tesseract-ocr-eng \
+            desktop-file-utils appstream
+      - run: cargo fmt --all --check
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - run: cargo test --locked --workspace
+      # The engine has to build without the app around it.
+      - run: cargo build --locked --release -p snipbara-engine
+      - name: Packaging scripts, menu entry and AppStream data
+        if: runner.os == 'Linux'
+        run: |
+          shellcheck -x -P packaging/linux packaging/linux/*.sh packaging/macos/*.sh
+          # shellcheck disable=SC2016
+          bash -ec '. packaging/linux/common.sh; share "$1"' _ "$RUNNER_TEMP/share"
+          desktop-file-validate "$RUNNER_TEMP/share/applications/com.amazynk.snipbara.desktop"
+          appstreamcli validate --no-net "$RUNNER_TEMP/share/metainfo/com.amazynk.snipbara.metainfo.xml"

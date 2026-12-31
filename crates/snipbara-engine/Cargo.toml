@@ -1,0 +1,59 @@
+[package]
+name = "snipbara-engine"
+description = "Screen capture, recording, playback and export for Snipbara"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+ab_glyph.workspace = true
+anyhow.workspace = true
+png.workspace = true
+tempfile.workspace = true
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-av-foundation = { version = "0.3.2", default-features = false, features = [
+ "std", "AVAsset", "AVAssetTrack", "AVAssetReader", "AVAssetReaderOutput",
+ "AVAssetWriter", "AVAssetWriterInput", "AVMediaFormat", "AVVideoSettings", "AVCaptureDevice", "AVCaptureInput", "AVCaptureOutput", "AVCaptureOutputBase", "AVCaptureSession", "AVCaptureSessionPreset", "AVCaptureVideoDataOutput", "AVSampleCursor",
+ "objc2-core-media", "objc2-core-video", "block2", "dispatch2"
+] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSBitmapImageRep", "NSCursor", "NSGraphics", "NSImage", "NSImageRep", "NSRunningApplication", "libc", "objc2-core-foundation", "objc2-core-graphics"] }
+objc2-core-foundation = "0.3.2"
+objc2-foundation = { workspace = true, features = ["NSBundle", "NSDictionary", "NSProcessInfo", "NSValue", "NSURL", "objc2-core-foundation"] }
+objc2-screen-capture-kit = {version = "0.3.2", default-features = false, features = ["std", "SCError", "SCScreenshotManager", "SCShareableContent", "SCStream", "libc", "block2", "dispatch2", "objc2-core-foundation", "objc2-core-graphics", "objc2-core-media"] }
+objc2-core-video = { version = "0.3.2", features = ["objc2-io-surface"] }
+objc2-io-surface = { version = "0.3.2", default-features = false, features = ["std", "IOSurfaceRef", "objc2-core-foundation"] }
+objc2-core-graphics = {version = "0.3.2", default-features = false, features = ["CGBitmapContext", "CGColorSpace", "CGContext", "CGDirectDisplay", "CGEvent", "CGEventSource", "CGEventTypes", "CGGeometry", "CGImage", "CGRemoteOperation", "CGWindow"] }
+objc2-core-text = { version = "0.3.2", default-features = false, features = ["std", "CTFont", "CTLine", "CTStringAttributes", "objc2-core-graphics"] }
+objc2-core-media = "0.3.2"
+objc2-core-audio-types = "0.3.2"
+objc2-core-audio = { version = "0.3.2", default-features = false, features = ["std", "AudioHardware"] }
+objc2-audio-toolbox = { version = "0.3.2", default-features = false, features = ["std", "AudioQueue", "objc2-core-audio-types", "objc2-core-foundation"] }
+objc2-avf-audio = { version = "0.3.2", default-features = false, features = ["std", "AVAudioSettings"] }
+block2 = "0.6"
+dispatch2 = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+ "Foundation", "Graphics_Capture", "Graphics_DirectX_Direct3D11",
+ "Win32_Foundation", "Win32_Media_MediaFoundation", "Win32_Media_Audio",
+ "Win32_System_Performance", "Win32_System_Com", "Win32_System_Com_StructuredStorage",
+ "Win32_System_Variant", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi_Common",
+ "Win32_Graphics_Direct3D", "Win32_Graphics_Gdi", "Win32_System_WinRT_Direct3D11",
+ "Win32_System_WinRT_Graphics_Capture", "Win32_UI_WindowsAndMessaging"
+] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+openh264-sys2 = { version = "0.9.10", default-features = false, features = ["source"] }
+x11rb = "0.13"
+zbus = "5"
+pipewire = { version = "0.10", features = ["v0_3_50"] }
+libc = "0.2"
+
+[lints]
+workspace = true

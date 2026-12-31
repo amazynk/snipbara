@@ -1,0 +1,38 @@
+// The icon, the version and the manifest of snipbara.exe. build.ps1 compiles
+// this and hands it to the linker, so a plain `cargo build` needs none of it.
+// version.h is written by build.ps1 from Cargo.toml. The SDK's headers stay out,
+// since rc.exe only finds them in a developer prompt. Their numbers are here.
+#include "version.h"
+
+// The lowest number is the icon of the program.
+1 ICON "..\\icons\\Snipbara.ico"
+
+// 24 is RT_MANIFEST.
+1 24 "snipbara.manifest"
+
+// 1 is VS_VERSION_INFO, 0x40004 VOS_NT_WINDOWS32 and 1 VFT_APP.
+1 VERSIONINFO
+FILEVERSION VERSION_NUMBERS
+PRODUCTVERSION VERSION_NUMBERS
+FILEOS 0x40004L
+FILETYPE 0x1L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Amazynk"
+            VALUE "FileDescription", "Snipbara"
+            VALUE "FileVersion", VERSION_TEXT
+            VALUE "InternalName", "snipbara"
+            VALUE "LegalCopyright", "MIT License. Snipbara contributors."
+            VALUE "OriginalFilename", "snipbara.exe"
+            VALUE "ProductName", "Snipbara"
+            VALUE "ProductVersion", VERSION_TEXT
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

@@ -1,0 +1,8 @@
+# A dated nightly, because an unstable feature can change from one day to the
+# next. docs/architecture.md lists the features in use and how to move on.
+[toolchain]
+channel = "nightly-2026-12-25"
+profile = "minimal"
+components = ["clippy", "rustfmt"]
+# Every change is checked for Windows too, from any computer.
+targets = ["x86_64-pc-windows-msvc"]

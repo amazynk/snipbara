@@ -1,0 +1,13 @@
+Snipbara for Linux
+
+Run bin/snipbara. It adds itself to the menu of your desktop.
+
+To install it for yourself, copy the two folders into ~/.local:
+
+    mkdir -p ~/.local && cp -r bin share ~/.local/
+
+~/.local/bin has to be on your PATH. Log out and in if the menu entry doesn't
+start.
+
+It needs PipeWire 0.3.50 or later, libopus and a Vulkan driver.
+Install tesseract-ocr to copy and search text in pictures.
