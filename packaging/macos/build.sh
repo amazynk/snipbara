@@ -14,7 +14,7 @@ install -m 644 packaging/licenses/lucide.txt "$app/Contents/Resources/lucide.txt
 # The licences ask to travel with every copy.
 install -m 644 LICENSE THIRD-PARTY-LICENSES.md "$app/Contents/Resources/"
 install -m 644 packaging/macos/Info.plist "$app/Contents/Info.plist"
-lipo -verify_arch arm64 "$app/Contents/MacOS/Snipbara"
+lipo "$app/Contents/MacOS/Snipbara" -verify_arch arm64
 plutil -lint "$app/Contents/Info.plist"
 packaging/macos/codesign.sh "$app"
 printf '%s\n' "$app"

@@ -652,7 +652,9 @@ mod tests {
             .export(&clip, &edit, &said, root.path(), &work)
             .unwrap();
         let folder = report.folder.path().display().to_string();
-        let prompt = report.prompt.replace(&format!("{folder}/"), "");
+        let prompt = report
+            .prompt
+            .replace(&format!("{folder}{}", std::path::MAIN_SEPARATOR), "");
         let story: Vec<_> = prompt.lines().filter(|l| !l.is_empty()).skip(2).collect();
         assert_eq!(
             story,
